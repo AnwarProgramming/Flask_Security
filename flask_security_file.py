@@ -2,9 +2,17 @@ from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
 
 # pip install flask_security_too -command to install flask_security
-from flask_security import UserMixin, RoleMixin, Security, SQLAlchemyUserDatastore 
+from flask_security import UserMixin, RoleMixin, Security, SQLAlchemyUserDatastore
+
+app = Flask(__name__)
 
 db = SQLAlchemy()
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///database_name.db'
+app.config['SECURITY_PASSWORD_SALT'] = 'my_precious_two'
+app.config['SECRET_KEY'] = 'my_precious'
+
+db.init_app(app)
+
 
 class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
@@ -37,15 +45,6 @@ class UserRoles(db.Model):
 
     def __repr__(self):
         return f'<UserRoles user_id={self.user_id} role_id={self.role_id}>'
-
-
-app = Flask(__name__)
-
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///security.db'
-app.config['SECURITY_PASSWORD_SALT'] = 'my_precious_two'
-app.config['SECRET_KEY'] = 'my_precious'
-
-db.init_app(app)
 
 user_datastore = SQLAlchemyUserDatastore(db, User, Role)
 security = Security(app, user_datastore)
